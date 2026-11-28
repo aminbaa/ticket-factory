@@ -160,7 +160,7 @@ waiting between steps.
 uv sync && uv run pytest
 ```
 
-**The live factory.** You need Python 3.12 with [uv](https://docs.astral.sh/uv/), plus
+**The live factory.** You need Python 3.11+ with [uv](https://docs.astral.sh/uv/), plus
 accounts on Linear, GitHub, Modal and the Claude API.
 
 1. **Target repo.** Make your own copy of the starter repository on GitHub (a
