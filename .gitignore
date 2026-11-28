@@ -4,3 +4,4 @@ __pycache__/
 .hypothesis/
 .env
 .build-clock-start
+smoke/last-*.patch
