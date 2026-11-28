@@ -332,6 +332,13 @@ def release_body(repo: Path) -> str:
             + "\n".join(f"- {s}" for s in reversed(items)) + "\n\nA person merges this PR with a merge commit.")
 
 
+def close_outcome(released: bool) -> dict:
+    """How a ticket is closed: released to main -> label released, Done; otherwise Canceled."""
+    if released:
+        return {"label": "released", "comment": "Released to `main`. Closing.", "state_type": "completed"}
+    return {"comment": "Closing this ticket.", "state_type": "canceled"}
+
+
 @app.function(image=worker_image, secrets=SECRETS, timeout=20 * 60, max_containers=1)
 def serial(ticket: str, action: str) -> str:
     act = Action(action)
@@ -375,9 +382,7 @@ def serial(ticket: str, action: str) -> str:
             if pr:
                 gh.close_pr(pr["number"], "Ticket closed on Linear.")
             sandbox.stop(ticket)
-            done = r.ticket.label == "released"
-            factory_write(r, comment="Released to `main`. Closing." if done else "Closing this ticket.",
-                          state_type="completed" if done else "canceled")
+            factory_write(r, **close_outcome(f.released))
         return "ok"
     finally:
         shutil.rmtree(repo.parent, ignore_errors=True)

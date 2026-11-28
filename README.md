@@ -25,8 +25,12 @@ through the deployed factory.
 | AMI-12 USD conversion | escalate to the Finance lead |
 | AMI-15 auth header | escalate to the platform team (owners of `app/auth.py` in CODEOWNERS) → a person added `approved` → built, CI green, landed (PR #10); the approval was used once and the label removed |
 
-Release PR #2 (`factory_pre_merge` → `main`) lists every landed ticket; its CI
-is green. A build costs about $0.07–0.14 in Claude usage.
+Release PR #2 (`factory_pre_merge` → `main`) listed every landed ticket with CI
+green. A person merged it; the push webhook woke the factory, which saw each
+ticket's commit in `main` and closed all eight. The first time it closed them as
+Canceled instead of Done (the close step checked for a `released` label nothing
+set); fixed with a test, redeployed, and the eight tickets corrected to
+`released` / Done. A build costs about $0.07–0.14 in Claude usage.
 
 ## How it works
 
@@ -120,8 +124,8 @@ waiting between steps.
 
 ## What's next
 
-- **Not yet seen live:** revert after the release PR's CI turns red, the
-  two-round review cap, and release → close (waits on the release merge).
+- **Not yet seen live:** revert after the release PR's CI turns red, and the
+  two-round review cap.
 - **Ask CODEOWNERS for review.** An approved change to owned code (AMI-15, `app/auth.py`)
   lands once CI passes; the approval stands in for the owner's review. The factory
   should request review from the owning team and wait for it before landing.

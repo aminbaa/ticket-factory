@@ -20,3 +20,16 @@ def test_refused_parts_listed_once_and_losing_side_reasons_left_out():
     text = decision_comment(v, {"summary": "s", "refused_parts": ["Turning off the CI check."]}, rule, guard, tri, 1, False)
     assert text.count("Turning off the CI check.") == 1
     assert "too vague" in text and "Clear bug fix." not in text
+
+
+def test_a_ticket_in_main_closes_as_released_and_done_not_canceled():
+    # Live bug: the landed -> released close checked for a `released` label nothing ever set.
+    from factory.core import Action, Facts, Ticket, reconcile
+    from factory.worker import close_outcome
+    t = Ticket(id="AMI-5", text="x", label="landed")
+    f = Facts(sandbox_running=False, pr_open=False, pr_ci=None, pr_review=None,
+              landed_red=False, released=True, in_pre_merge=True)
+    assert reconcile(t, f) == Action.CLOSE
+    assert close_outcome(f.released) == {"label": "released", "comment": "Released to `main`. Closing.",
+                                         "state_type": "completed"}
+    assert close_outcome(False)["state_type"] == "canceled" and "label" not in close_outcome(False)
