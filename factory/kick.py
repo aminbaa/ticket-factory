@@ -4,6 +4,7 @@
     uv run python -m factory.kick --all
 """
 
+import os
 import sys
 
 import modal
@@ -11,7 +12,7 @@ import modal
 from factory.linear_import import gql
 from factory.sandbox import APP
 
-TEAM = "AMI"
+TEAM = os.environ.get("FACTORY_TEAM", "AMI")
 
 
 def main() -> None:

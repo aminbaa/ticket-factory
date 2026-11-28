@@ -152,6 +152,63 @@ waiting between steps.
 | `smoke/` | checks of the Modal assumptions against the real service |
 | `tests/` | unit, real-git, simulation and decision-comment tests |
 
-Run it: [TESTING.md](TESTING.md). Deploy: `modal deploy factory/worker.py` with the
-Modal secrets `factory-linear`, `factory-github`, `factory-anthropic` and
-`factory-webhooks`.
+## Run it
+
+**Tests and simulator only** (no accounts needed): see [TESTING.md](TESTING.md).
+
+```bash
+uv sync && uv run pytest
+```
+
+**The live factory.** You need Python 3.12 with [uv](https://docs.astral.sh/uv/), plus
+accounts on Linear, GitHub, Modal and the Claude API.
+
+1. **Target repo.** Make your own copy of the starter repository on GitHub (a
+   template copy or a push of it; `main` is the default branch with its CI). The
+   factory creates `factory_pre_merge` itself.
+2. **Keys.** Create:
+   - a Linear personal API key (Settings → Security & access → API keys);
+   - a GitHub fine-grained token for that one repo with **Contents** and **Pull
+     requests** read/write and **Actions** read, and *no* Workflows permission;
+   - a Claude API key (preferably with a spending cap).
+3. **Settings for your copy.** Export these in the shell you deploy from (the
+   deploy bakes them into the Worker):
+   ```bash
+   export FACTORY_REPO=<owner>/<repo>   # default aminbaa/software-factory
+   export FACTORY_TEAM=<LINEAR_TEAM_KEY> # default AMI
+   ```
+4. **Modal.** `uv run modal setup`, then create the secrets:
+   ```bash
+   uv run modal secret create factory-linear    LINEAR_API_KEY=...
+   uv run modal secret create factory-github    GITHUB_TOKEN=...
+   uv run modal secret create factory-anthropic ANTHROPIC_API_KEY=...
+   uv run modal secret create factory-webhooks  GITHUB_WEBHOOK_SECRET=<random> LINEAR_WEBHOOK_SECRET=unset
+   ```
+5. **Deploy.** `uv run modal deploy factory/worker.py`. It prints the webhook URL
+   (`https://<workspace>--ticket-factory-webhook.<region>.modal.run`).
+6. **Webhooks.**
+   - GitHub (repo → Settings → Webhooks): that URL, content type JSON, the
+     `GITHUB_WEBHOOK_SECRET`, events *Pull requests*, *Pull request reviews*,
+     *Workflow runs* and *Pushes*.
+   - Linear (Settings → API → Webhooks, needs an admin): that URL, events *Issues*
+     and *Comments*. Copy its signing secret into Modal. A running container keeps
+     the old value, so stop it (a new one starts on the next request):
+     ```bash
+     uv run modal secret create factory-webhooks --force GITHUB_WEBHOOK_SECRET=<same> LINEAR_WEBHOOK_SECRET=lin_wh_...
+     uv run modal container list              # then, for each ticket-factory container:
+     uv run modal container stop -y <container-id>
+     ```
+7. **Tickets.** Put the keys in a git-ignored `.env` (`LINEAR_API_KEY=...`,
+   `GITHUB_TOKEN=...`) for the local scripts, then import the starter's tickets
+   (or just create tickets in Linear):
+   ```bash
+   uv run python -m factory.linear_import path/to/starter/tickets/tickets.csv --team $FACTORY_TEAM
+   uv run python -m factory.kick --all     # wake the factory for imported tickets
+   ```
+   From then on the webhooks drive it: a new ticket, a reply, an `approved` or
+   `rejected` label, CI finishing, or a merge into `main` each wake it. The
+   factory creates its own Linear labels (the `factory` group, `approved`,
+   `rejected`) the first time it runs.
+
+To watch it: Modal's dashboard shows each `work` run's log; Linear shows the
+labels and comments; GitHub shows the PRs and the release PR.
