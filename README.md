@@ -23,7 +23,7 @@ through the deployed factory.
 | AMI-13 reimbursement summary | clarify: does `month` mean the date spent or approved? → answered on Linear; two minutes later it was built, CI green, landed (PR #9), with no one touching it |
 | AMI-11 personal phone | escalate to People Operations |
 | AMI-12 USD conversion | escalate to the Finance lead |
-| AMI-15 auth header | escalate to the platform team (owners of `app/auth.py` in CODEOWNERS) |
+| AMI-15 auth header | escalate to the platform team (owners of `app/auth.py` in CODEOWNERS) → a person added `approved` → built, CI green, landed (PR #10); the approval was used once and the label removed |
 
 Release PR #2 (`factory_pre_merge` → `main`) lists every landed ticket; its CI
 is green. A build costs about $0.07–0.14 in Claude usage.
@@ -122,6 +122,9 @@ waiting between steps.
 
 - **Not yet seen live:** revert after the release PR's CI turns red, the
   two-round review cap, and release → close (waits on the release merge).
+- **Ask CODEOWNERS for review.** An approved change to owned code (AMI-15, `app/auth.py`)
+  lands once CI passes; the approval stands in for the owner's review. The factory
+  should request review from the owning team and wait for it before landing.
 - **A sweeper:** a schedule that re-runs tickets whose labels have not moved, to
   cover a webhook lost while no Worker was running (the simulator counts this as
   the accepted gap).
