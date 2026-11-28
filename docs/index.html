@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Factory Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: header, hero flow diagram, one-ticket timeline, panels, ticket chips. */
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --zone: #eef2f7; --sandbox: #fff6e6; --disk: #e3ecfb; --disk-top: #cddcf6;
+  --fg: #16202b; --fg-2: #3a4757; --muted: #667387; --line: #cbd3de;
+  --accent: #c26a00; --accent-soft: #fbe9d0;
+  --build: #1f7a4d; --build-bg: #e1f2e8;
+  --clarify: #2b5fb8; --clarify-bg: #e4ecfb;
+  --escalate: #a35a00; --escalate-bg: #fbecd6;
+  --refuse: #b3261e; --refuse-bg: #fbe3e1;
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141a; --surface: #18202a; --zone: #141c25; --sandbox: #2a2113; --disk: #16243a; --disk-top: #1d3150;
+  --fg: #e7ecf2; --fg-2: #bac4d1; --muted: #8b97a8; --line: #334152;
+  --accent: #f0a243; --accent-soft: #3a2a14;
+  --build: #5fcf93; --build-bg: #15301f; --clarify: #85acf2; --clarify-bg: #18243b;
+  --escalate: #f0a243; --escalate-bg: #33250f; --refuse: #f08a82; --refuse-bg: #3a1a18;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #18202a; --zone: #141c25; --sandbox: #2a2113; --disk: #16243a; --disk-top: #1d3150;
+  --fg: #e7ecf2; --fg-2: #bac4d1; --muted: #8b97a8; --line: #334152;
+  --accent: #f0a243; --accent-soft: #3a2a14;
+  --build: #5fcf93; --build-bg: #15301f; --clarify: #85acf2; --clarify-bg: #18243b;
+  --escalate: #f0a243; --escalate-bg: #33250f; --refuse: #f08a82; --refuse-bg: #3a1a18;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+h1 { font-family: var(--display); font-size: 30px; line-height: 1.1; margin: 6px 0 0; letter-spacing: -.01em; }
+h2 { font-family: var(--display); font-size: 16px; margin: 0 0 10px; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 70ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.fact { font-size: 12.5px; padding: 5px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--fg-2); }
+.fact b { color: var(--fg); font-weight: 600; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.diagram { overflow-x: auto; }
+.diagram svg { display: block; min-width: 860px; width: 100%; height: auto; }
+svg text { font-family: var(--body); }
+.box { fill: var(--surface); stroke: var(--line); stroke-width: 1.3; }
+.box.run { stroke: var(--fg-2); stroke-width: 1.6; }
+.box.rel { stroke: var(--accent); stroke-width: 1.6; }
+.zone { fill: var(--zone); }
+.sbx { fill: var(--sandbox); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 7 4; }
+.cyl { fill: var(--disk); stroke: var(--clarify); stroke-width: 1.5; }
+.cyltop { fill: var(--disk-top); stroke: var(--clarify); stroke-width: 1.5; }
+.mount { stroke: var(--clarify); stroke-width: 3; stroke-linecap: round; }
+.ai { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.t { fill: var(--fg); font-size: 14.5px; font-weight: 600; }
+.s { fill: var(--muted); font-size: 12.5px; }
+.s.b { fill: var(--fg); font-weight: 600; }
+.s.i { font-style: italic; }
+.hd { fill: var(--fg-2); font-family: var(--mono) !important; font-size: 10px; letter-spacing: .08em; font-weight: 500; }
+.hd.ai { fill: var(--accent); }
+.div { stroke: var(--line); stroke-width: 1; }
+.m { fill: var(--fg-2); font-size: 11.5px; font-family: var(--mono) !important; }
+.zl { fill: var(--muted); font-family: var(--mono) !important; font-size: 10.5px; letter-spacing: .08em; }
+.zl.acc { fill: var(--accent); }
+.ar { stroke: var(--fg-2); stroke-width: 1.6; fill: none; }
+.ar.dash { stroke-dasharray: 5 4; }
+.ar.blue { stroke: var(--clarify); stroke-dasharray: 6 4; }
+.ah { fill: var(--fg-2); } .ahb { fill: var(--clarify); } .ahl { fill: var(--accent); }
+.ar.loop { stroke: var(--accent); stroke-dasharray: 6 4; }
+.lab.loopt { fill: var(--accent); }
+.lab { fill: var(--fg-2); font-size: 11px; font-family: var(--mono) !important; paint-order: stroke; stroke: var(--zone); stroke-width: 4px; }
+.lab.blue { fill: var(--clarify); stroke: var(--surface); }
+.pn { fill: var(--surface); stroke: var(--fg-2); stroke-width: 1.2; } .pnt { fill: var(--fg); font-weight: 600; font-size: 12.5px; text-anchor: middle; }
+.pb { fill: var(--build-bg); stroke: var(--build); stroke-width: 1.4; } .pbt { fill: var(--build); font-weight: 600; font-size: 12.5px; text-anchor: middle; }
+.pc { fill: var(--clarify-bg); stroke: var(--clarify); stroke-width: 1.4; } .pct { fill: var(--clarify); font-weight: 600; font-size: 12.5px; text-anchor: middle; }
+.pr { fill: var(--refuse-bg); stroke: var(--refuse); stroke-width: 1.4; } .prt { fill: var(--refuse); font-weight: 600; font-size: 12.5px; text-anchor: middle; }
+.person { fill: var(--accent); }
+.note { fill: var(--fg-2); font-size: 12.5px; }
+.note.i { font-style: italic; fill: var(--muted); }
+.num { fill: var(--fg); } .numt { fill: var(--surface); font-size: 11.5px; font-weight: 700; text-anchor: middle; font-family: var(--mono) !important; }
+.tag { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; } .tagt { fill: var(--accent); font-family: var(--mono) !important; font-size: 10px; font-weight: 600; text-anchor: middle; }
+.tagw { fill: var(--fg); } .tagwt { fill: var(--surface); font-family: var(--mono) !important; font-size: 10px; font-weight: 600; text-anchor: middle; }
+.tagc { fill: var(--surface); stroke: var(--fg-2); stroke-width: 1; } .tagct { fill: var(--fg-2); font-family: var(--mono) !important; font-size: 10px; font-weight: 500; text-anchor: middle; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12.5px; color: var(--muted); padding: 10px 4px 2px; }
+.legend span { display: inline-flex; gap: 7px; align-items: center; }
+.legend svg { width: 22px; height: 16px; }
+
+.tl .lane { fill: var(--fg-2); font-size: 12.5px; font-weight: 600; }
+.tl .run { fill: var(--sandbox); stroke: var(--accent); stroke-width: 1.4; }
+.tl .off { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.tl .vol { fill: var(--disk); stroke: var(--clarify); stroke-width: 1.3; }
+.tl .ev { fill: var(--surface); stroke: var(--fg-2); stroke-width: 1.6; }
+.tl .txt { fill: var(--fg); font-size: 12px; font-weight: 500; }
+.tl .idle { fill: var(--muted); font-size: 12px; font-style: italic; }
+.tl .evl { fill: var(--fg-2); font-size: 11.5px; }
+.tl .grid { stroke: var(--line); stroke-width: 1; }
+
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--fg-2); }
+.row b { color: var(--fg); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.chip { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); white-space: nowrap; }
+.chip.no { color: var(--refuse); border-color: var(--refuse); background: var(--refuse-bg); text-decoration: line-through; }
+.chip.yes { color: var(--build); border-color: var(--build); background: var(--build-bg); }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 7px 12px; font-size: 13px; color: var(--fg-2); align-items: center; }
+.vs .h { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: center; }
+.vs .y { color: var(--build); font-weight: 700; text-align: center; }
+.vs .n { color: var(--refuse); font-weight: 700; text-align: center; }
+pre.schema { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-x: auto; color: var(--fg); }
+pre.schema .c { color: var(--muted); }
+.ok { color: var(--build); font-weight: 700; }
+
+.tickets { display: flex; flex-wrap: wrap; gap: 7px; }
+.tk { font-size: 12.5px; padding: 4px 10px; border-radius: 8px; border: 1.3px solid; font-weight: 500; }
+.tk.build { background: var(--build-bg); border-color: var(--build); color: var(--build); }
+.tk.clarify { background: var(--clarify-bg); border-color: var(--clarify); color: var(--clarify); }
+.tk.escalate { background: var(--escalate-bg); border-color: var(--escalate); color: var(--escalate); }
+.tk.refuse { background: var(--refuse-bg); border-color: var(--refuse); color: var(--refuse); }
+.tk.mixed { background: linear-gradient(90deg, var(--build-bg) 0 55%, var(--refuse-bg) 55% 100%); border-color: var(--refuse); color: var(--fg); }
+@media (max-width: 820px) { .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.fine { margin: 0; font-size: 12px; color: var(--muted); }
+.mono { font-family: var(--mono); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Ticket factory</div>
+  <h1>How the factory works</h1>
+  <p class="sub">Linear tickets in, pull requests into <code>factory_pre_merge</code> out. Claude Code works inside a sandbox; plain code makes every decision. A person handles escalations and merges releases into main.</p>
+  <div class="facts">
+    <span class="fact"><b>Linear</b> is the source of truth</span>
+    <span class="fact"><b>2 moving parts</b>: Worker + sandbox</span>
+    <span class="fact"><b>AI proposes</b>, code decides</span>
+    <span class="fact"><b>Every step</b> safe to repeat</span>
+  </div>
+</header>
+
+<div>
+  <div class="card diagram">
+<svg viewBox="0 0 1000 720" role="img" aria-label="Linear is the source of truth. Every Linear or GitHub webhook starts a Worker, one Modal container per event. The Worker reads the ticket and its pull request, picks one action, and repeats until nothing is left. For triage or build it starts a sandbox named after the ticket, which is the lock, and copies the repo in as a git bundle; Claude Code works there with only a Claude key. Guard plus Decide: AI proposes, code proposes, code decides. After a build the Worker takes Claude's commits out as a git bundle, writes the label, and pushes a PR into factory_pre_merge with a token that cannot change workflows. GitHub CI and reviewers run unaware of the factory and their result comes back to the Worker by webhook. When CI passes the Worker squash-merges the PR through the GitHub API, pinned to the commit CI passed, one landing at a time. A person merges the release PR into main.">
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0,0 L10,5 L0,10 z"/></marker>
+    <g id="p"><circle class="person" cx="0" cy="-7" r="5.5"/><path class="person" d="M-9 10 C-9 0 9 0 9 10 Z"/></g>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-opacity=".10"/></filter>
+  </defs>
+
+  <rect class="zone" x="175" y="44" width="815" height="664" rx="16"/>
+  <text class="zl" x="193" y="66">MODAL · NOTHING ALWAYS ON</text>
+
+  <!-- Decide writes to Linear -->
+  <path class="ar blue" d="M795 150 V22 H85 V146" marker-end="url(#mb)"/>
+  <text class="lab blue" x="300" y="16">Guard + Decide re-reads, then posts label + comment to Linear</text>
+
+  <!-- Linear -->
+  <rect class="box" filter="url(#sh)" x="20" y="150" width="142" height="104" rx="12"/>
+  <text class="t" x="36" y="176">Linear</text>
+  <text class="s" x="36" y="198">source of truth</text>
+  <text class="s" x="36" y="215">label = state</text>
+  <text class="s" x="36" y="232">comments = history</text>
+  <path class="ar" d="M162 200 H191" marker-end="url(#m)"/>
+  <use href="#p" x="38" y="290"/><text class="note" x="54" y="290">people set</text><text class="note" x="54" y="306">labels too</text>
+
+  <!-- Worker -->
+  <rect class="box run" filter="url(#sh)" x="195" y="150" width="150" height="284" rx="12"/>
+  <text class="t" x="210" y="175">Worker</text><rect class="tagw" x="281" y="162" width="54" height="17" rx="4"/><text class="tagwt" x="308" y="174.5">WORKER</text>
+  <text class="s" x="210" y="196">per webhook event:</text>
+  <text class="s b" x="210" y="213">state → one action</text>
+  <text class="s" x="210" y="230">lock = sandbox name</text>
+  <line class="div" x1="210" y1="242" x2="332" y2="242"/>
+  <text class="hd" x="210" y="259">TRIAGE · BUILD</text>
+  <text class="s" x="210" y="277">sandbox + repo copy</text>
+  <text class="s" x="210" y="294">then push the patch</text>
+  <text class="hd" x="210" y="318">LAND · REVERT</text>
+  <text class="s" x="210" y="336">close · one at a time</text>
+  <line class="div" x1="210" y1="350" x2="332" y2="350"/>
+  <text class="hd" x="210" y="367">THEN</text>
+  <text class="s b" x="210" y="385">re-read, repeat</text>
+  <text class="s" x="210" y="401">until nothing is left</text>
+  <circle class="num" cx="195" cy="150" r="11"/><text class="numt" x="195" y="154">1</text>
+
+  <!-- Sandbox -->
+  <rect class="sbx" x="385" y="112" width="280" height="188" rx="14"/>
+  <text class="zl" x="401" y="133">SANDBOX · ENG-12</text>
+  <text class="zl acc" x="650" y="133" text-anchor="end">CLAUDE KEY ONLY</text>
+  <rect class="ai" filter="url(#sh)" x="401" y="144" width="248" height="66" rx="10"/>
+  <text class="t" x="416" y="165">Triage</text><rect class="tag" x="612" y="152" width="26" height="17" rx="4"/><text class="tagt" x="625" y="164.5">AI</text>
+  <text class="m" x="416" y="183">claude -p &lt;triage-message&gt;</text>
+  <text class="m" x="416" y="199">--json-schema</text>
+  <circle class="num" cx="401" cy="144" r="11"/><text class="numt" x="401" y="148">2</text>
+  <rect class="ai" filter="url(#sh)" x="401" y="220" width="248" height="66" rx="10"/>
+  <text class="t" x="416" y="241">Build</text><rect class="tag" x="612" y="228" width="26" height="17" rx="4"/><text class="tagt" x="625" y="240.5">AI</text>
+  <text class="m" x="416" y="259">claude -p &lt;build-message&gt;</text>
+  <text class="m" x="416" y="275">commits in its own copy</text>
+  <path class="ar" d="M345 177 H397" marker-end="url(#m)"/>
+  <text class="lab" x="351" y="170">triage</text>
+  <path class="ar" d="M345 253 H397" marker-end="url(#m)"/>
+  <text class="lab" x="353" y="246">build</text>
+  <text class="note i" x="401" y="318">repo in / commits out as git bundles</text>
+
+  <!-- Guard + Decide -->
+  <rect class="box" filter="url(#sh)" x="700" y="150" width="285" height="140" rx="12"/>
+  <text class="t" x="715" y="175">Guard + Decide</text><rect class="tagw" x="921" y="162" width="54" height="17" rx="4"/><text class="tagwt" x="948" y="174.5">WORKER</text>
+  <text class="hd ai" x="715" y="198">AI PROPOSES</text>
+  <text class="s" x="715" y="216">triage verdict</text>
+  <text class="s" x="715" y="233">AI check</text>
+  <line class="div" x1="838" y1="188" x2="838" y2="238"/>
+  <text class="hd" x="850" y="198">CODE PROPOSES</text>
+  <text class="s" x="850" y="216">keyword rules</text>
+  <text class="s" x="850" y="233">round cap 2</text>
+  <line class="div" x1="715" y1="246" x2="970" y2="246"/>
+  <text class="hd" x="715" y="263">CODE DECIDES</text>
+  <text class="s b" x="715" y="280">stricter of all · approval overrides</text>
+  <circle class="num" cx="700" cy="150" r="11"/><text class="numt" x="700" y="154">3</text>
+  <path class="ar" d="M649 177 H696" marker-end="url(#m)"/>
+
+  <!-- state table -->
+  <circle class="num" cx="711" cy="307" r="11"/><text class="numt" x="711" y="311">4</text>
+  <text class="zl" x="729" y="311">TICKET + PR STATE → ACTION</text>
+  <rect class="pn" x="700" y="320" width="140" height="22" rx="11"/><text class="pnt" x="770" y="335">new · reply</text>
+  <text class="note" x="850" y="335">triage</text>
+  <rect class="pr" x="700" y="347" width="140" height="22" rx="11"/><text class="prt" x="770" y="362">CI fail · review</text>
+  <text class="note" x="850" y="362">triage + PR</text>
+  <rect class="pb" x="700" y="374" width="140" height="22" rx="11"/><text class="pbt" x="770" y="389">build</text>
+  <text class="note" x="850" y="389">build</text>
+  <rect class="pb" x="700" y="401" width="140" height="22" rx="11"/><text class="pbt" x="770" y="416">CI pass</text>
+  <text class="note" x="850" y="416">land</text>
+  <rect class="pc" x="700" y="428" width="140" height="22" rx="11"/><text class="pct" x="770" y="443">clarify · escalate</text>
+  <text class="note" x="850" y="443">wait for a person</text>
+  <rect class="pr" x="700" y="455" width="140" height="22" rx="11"/><text class="prt" x="770" y="470">refuse · closed</text>
+  <text class="note" x="850" y="470">close</text>
+  <rect class="pr" x="700" y="482" width="140" height="22" rx="11"/><text class="prt" x="770" y="497">red after landing</text>
+  <text class="note" x="850" y="497">revert</text>
+
+  <!-- after build -->
+  <path class="ar" d="M585 300 V536" marker-end="url(#m)"/>
+  <text class="lab" x="591" y="430">patch out</text>
+  <rect class="box" filter="url(#sh)" x="385" y="540" width="210" height="86" rx="12"/>
+  <text class="t" x="400" y="564">Push + PR</text><rect class="tagw" x="531" y="552" width="54" height="17" rx="4"/><text class="tagwt" x="558" y="564.5">WORKER</text>
+  <text class="s i" x="400" y="584">patch applied in the Worker</text>
+  <text class="s" x="400" y="600">label, then push to</text>
+  <text class="m" x="400" y="616">factory_pre_merge</text>
+
+  <!-- PR checks on GitHub -->
+  <rect class="box" filter="url(#sh)" x="20" y="540" width="142" height="86" rx="12"/>
+  <text class="t" x="36" y="564">PR checks</text>
+  <text class="s" x="36" y="584">GitHub CI ·</text>
+  <text class="s" x="36" y="600">CodeRabbit-like</text>
+  <text class="s" x="36" y="616">unaware of factory</text>
+  <path class="ar" d="M385 583 H166" marker-end="url(#m)"/>
+  <text class="lab" x="290" y="577">push</text>
+  <path class="ar blue" d="M91 540 V418 H191" marker-end="url(#mb)"/>
+  <text class="lab blue" x="20" y="470">GitHub webhook:</text>
+  <text class="lab blue" x="20" y="484">CI pass / fail, review</text>
+
+  <!-- landing and release -->
+  <path class="ar" d="M270 434 V660 H720 V630" marker-end="url(#m)"/>
+  <text class="lab" x="420" y="655">CI pass → land</text>
+  <rect class="box" filter="url(#sh)" x="625" y="540" width="190" height="86" rx="12"/>
+  <text class="t" x="640" y="564">Land</text><rect class="tagw" x="751" y="552" width="54" height="17" rx="4"/><text class="tagwt" x="778" y="564.5">WORKER</text>
+  <text class="s" x="640" y="584">squash, pinned to CI's SHA,</text>
+  <text class="s" x="640" y="600">one at a time</text>
+  <text class="s" x="640" y="616">main conflict → escalate</text>
+  <rect class="box rel" filter="url(#sh)" x="845" y="540" width="140" height="86" rx="12"/>
+  <text class="t" x="860" y="564">Release PR</text>
+  <text class="s" x="860" y="584">pre_merge → main</text>
+  <text class="s" x="860" y="600">person merges,</text>
+  <text class="s" x="860" y="616">merge commit</text>
+  <use href="#p" x="970" y="558"/>
+  <path class="ar" d="M815 583 H841" marker-end="url(#m)"/>
+</svg>
+  </div>
+  <div class="legend">
+    <span><svg viewBox="0 0 22 16"><circle cx="11" cy="5" r="3.5" fill="var(--accent)"/><path d="M5 15 C5 9 17 9 17 15 Z" fill="var(--accent)"/></svg>A person decides</span>
+    <span><svg viewBox="0 0 22 16"><rect x="1" y="2" width="20" height="12" rx="3" fill="var(--sandbox)" stroke="var(--accent)" stroke-dasharray="3 2"/></svg>Sandbox: the only place AI-written code runs</span>
+    <span><svg viewBox="0 0 22 16"><rect x="1" y="2" width="20" height="12" rx="3" fill="var(--zone)" stroke="var(--line)"/></svg>Modal</span>
+    <span><svg viewBox="0 0 22 16"><rect x="1" y="3" width="20" height="10" rx="3" fill="var(--fg)"/></svg>WORKER: steps of one process, one Modal container per Linear or GitHub webhook</span>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>How Claude's changes leave the sandbox: no shared disk</h2>
+  <div class="grid3" style="grid-template-columns: 3fr 2fr; gap: 12px">
+    <pre class="schema"><span class="c"># one Worker container, one sandbox, nothing kept between runs</span>
+1. Worker    starts sandbox ENG-12 (the lock) → copies the repo in
+             (full history, branch factory/ENG-12)
+2. Sandbox   Claude reads the code and history, edits, commits
+3. Worker    reads Claude's commits out as a patch → applies it to its
+             own clone → label → git push (no Workflows permission)
+             → stops the sandbox: lock released</pre>
+    <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;color:var(--fg-2)">
+      <div class="row">Disk / Volume <span class="chip yes">none</span></div>
+      <div class="row">Chat between runs <span class="chip">none: comments carry context</span></div>
+      <div class="row">Patch out, apply, push <span class="chip yes">tested with real git</span></div>
+      <div class="row">Lock lost (crash, kill) <span class="chip">run aborts, no write</span></div>
+      <p class="fine">Reading the patch out of a running sandbox: Modal API to confirm in a live test.</p>
+    </div>
+  </div>
+</div>
+
+<div class="grid3">
+  <div class="panel">
+    <h2>Guarantees</h2>
+    <div class="row">One run per ticket <span class="chip">sandbox name = lock</span></div>
+    <div class="row">One landing at a time <span class="chip">Modal concurrency 1</span></div>
+    <div class="row">AI can't loosen a rule <span class="chip">stricter wins</span></div>
+    <div class="row">At most 2 fix rounds <span class="chip">counted on Linear</span></div>
+    <div class="row">No reply missed <span class="chip">records what it read</span></div>
+    <div class="row">No label overwritten <span class="chip">re-read before writing</span></div>
+    <div class="row">Workflow edits <span class="chip">rejected by GitHub</span></div>
+    <div class="row">Every ticket <span class="chip">ends or waits on a person</span></div>
+    <div class="row">Event during a run <span class="chip">waits for lock, re-reads</span></div>
+    <div class="row">Lost webhook, crash <span class="chip">accepted: waits for next change</span></div>
+    <p class="fine">Checked by a local fault-injecting simulator: lost and duplicate webhooks, crashes, CI and review failures, red CI after landing, hotfixes on main. A Sweeper can be added later if webhooks get missed.</p>
+  </div>
+  <div class="panel">
+    <h2>Release branch</h2>
+    <div class="row">Ticket PRs land <span class="chip">one at a time, squashed</span></div>
+    <div class="row">Landed by <span class="chip">GitHub merge API, pinned to CI's SHA</span></div>
+    <div class="row">Conflict on landing <span class="chip">back to triage</span></div>
+    <div class="row">Main changes <span class="chip">merged in; conflict → escalate</span></div>
+    <div class="row">CI red after landing <span class="chip">revert that commit</span></div>
+    <div class="row">Release PR <span class="chip">lists its tickets</span></div>
+    <div class="row">Person merges with <span class="chip">merge commit</span></div>
+    <div class="row">Release merged <span class="chip">its tickets closed</span></div>
+  </div>
+  <div class="panel">
+    <h2>People</h2>
+    <div class="row"><b>Escalation</b> <span class="chip">approve / reject label</span></div>
+    <div class="row"><b>Release PR</b> <span class="chip">merge into main</span></div>
+    <div class="row">Approval <span class="chip">used once, then removed</span></div>
+    <h2 style="margin-top:8px">Escalation goes to</h2>
+    <div class="row">Personal data <span class="chip">People Ops</span></div>
+    <div class="row">Auth <span class="chip">CODEOWNERS</span></div>
+    <div class="row">Money / data model <span class="chip">Finance lead</span></div>
+    <div class="row">Anything else <span class="chip">Eng lead</span></div>
+  </div>
+</div>
+
+<div class="grid3" style="grid-template-columns: 1fr 1fr">
+  <div class="panel">
+    <h2 class="mono">&lt;triage-message&gt;</h2>
+    <pre class="schema"><span class="c"># claude -p --json-schema → build | clarify | escalate | refuse</span>
+Ticket ENG-12, as it is on Linear now:
+Title · Description · Comments, oldest first
+Pull request (if any): diff summary
+Problems (if any): CI failures · reviewer comments
+Round 1 of 2.
+
+Read the code and docs/ (data.md, CONTRIBUTING.md).
+Pick one. A ticket can be part build, part refuse.
+Do not change any files.</pre>
+  </div>
+  <div class="panel">
+    <h2 class="mono">&lt;build-message&gt;</h2>
+    <pre class="schema"><span class="c"># claude -p · fresh chat, repo copied in as a git bundle</span>
+Ticket ENG-12, as it is on Linear now:
+Title · Description · Comments, incl. the decision
+
+Build only the parts marked build.
+Work on branch factory/ENG-12 in your copy; commit.
+Follow docs/. Add or update tests.
+Do not touch .github/.
+Run tests and lint until they pass.
+Do not push: the factory does that.</pre>
+  </div>
+</div>
+
+<div class="grid3" style="grid-template-columns: 1fr 1fr">
+  <div class="panel">
+    <h2>Keys</h2>
+    <div class="row"><b>Worker</b><span class="chips"><span class="chip">Linear</span><span class="chip">Claude</span><span class="chip">GitHub, no Workflows</span></span></div>
+        <div class="row"><b>Sandbox</b><span class="chips"><span class="chip">Claude, capped</span></span></div>
+        <div class="row"><b>main</b><span class="chips"><span class="chip yes">person merges only</span></span></div>
+  </div>
+  <div class="panel">
+    <h2>Cleanup</h2>
+    <div class="row">Sandbox <span class="chip">stopped after the run's last write</span></div>
+    <div class="row">Crashed Worker <span class="chip">its sandbox times out by itself</span></div>
+    <div class="row">Disk <span class="chip yes">none to clean</span></div>
+    <div class="row">While waiting <span class="chip yes">nothing runs, nothing stored</span></div>
+  </div>
+</div>
+
+</div>
+
+</body>
+</html>
