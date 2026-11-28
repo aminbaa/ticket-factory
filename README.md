@@ -7,7 +7,7 @@ the Sagard take-home starter. For every ticket it decides to **build**, ask a
 on the ticket. People step in only to answer questions, decide escalations, and
 merge the release PR into `main`.
 
-Design diagram: [`docs/index.html`](docs/index.html) (open it in a browser).
+**Design diagram: <https://aminbaa.github.io/ticket-factory/>** (source: [`docs/index.html`](docs/index.html)).
 
 ## What happened on the real tickets
 
