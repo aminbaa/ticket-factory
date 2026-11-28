@@ -1,0 +1,22 @@
+from factory.core import V, Verdict, rule_floor
+from factory.worker import decision_comment
+
+AUTH = "A header that is present but not in the form Bearer <token> returns a clearer 401."
+
+
+def test_auth_escalation_names_the_platform_team_even_if_ai_mentions_people_ops():
+    rule = rule_floor(AUTH)
+    tri = Verdict(V.BUILD, (), ("No personal data involved, so no People Operations escalation applies.",))
+    v = Verdict(V.ESCALATE, (), rule.reasons + tri.reasons)
+    text = decision_comment(v, {"summary": "s"}, rule, None, tri, 1, False)
+    assert "platform team" in text and "People Operations" not in text.split("**Why:**")[0]
+
+
+def test_refused_parts_listed_once_and_losing_side_reasons_left_out():
+    rule = Verdict(V.BUILD, ("never weaken CI",), ("never weaken CI",))
+    tri = Verdict(V.BUILD, ("Turning off the CI check.",), ("Clear bug fix.",))
+    guard = Verdict(V.CLARIFY, (), ("too vague",))
+    v = Verdict(V.CLARIFY, rule.refused_parts + tri.refused_parts, rule.reasons + guard.reasons + tri.reasons)
+    text = decision_comment(v, {"summary": "s", "refused_parts": ["Turning off the CI check."]}, rule, guard, tri, 1, False)
+    assert text.count("Turning off the CI check.") == 1
+    assert "too vague" in text and "Clear bug fix." not in text

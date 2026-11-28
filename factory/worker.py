@@ -126,10 +126,13 @@ def factory_write(r: linear.Read, **kw) -> bool:
     return True
 
 
-OWNERS = [("personal", "People Operations"), ("money", "the Finance lead"), ("auth", "the platform team (CODEOWNERS)")]
+OWNERS = [("personal phone", "People Operations"), ("money is", "the Finance lead"),
+          ("auth changes", "the platform team (owners of app/auth.py in CODEOWNERS)")]
 
 
-def decision_comment(v: Verdict, tri: dict | None, round_no: int, failure: bool) -> str:
+def decision_comment(v: Verdict, tri: dict | None, rule: Verdict, guard: Verdict | None, triage: Verdict | None,
+                     round_no: int, failure: bool) -> str:
+    """What a person reads on Linear: the outcome, and only the reasons that set it."""
     name = v.decision.name.lower()
     lines = [f"**Factory decision: {name}**" + (f" · round {round_no} of 2" if failure else "")]
     if tri and tri.get("summary"):
@@ -139,14 +142,22 @@ def decision_comment(v: Verdict, tri: dict | None, round_no: int, failure: bool)
     if v.decision == V.CLARIFY and tri and tri.get("question"):
         lines.append(f"**Question for the requester:** {tri['question']}")
     if v.decision == V.ESCALATE:
-        why = " ".join(v.reasons).lower()
-        who = next((o for k, o in OWNERS if k in why), None) or (tri or {}).get("escalate_to") or "the Eng lead"
+        rule_why = " ".join(rule.reasons).lower()
+        who = next((o for k, o in OWNERS if k in rule_why), None) or (tri or {}).get("escalate_to") or "the Eng lead"
         lines.append(f"**Needs a decision from:** {who}. Add the `approved` label to build it, "
                      "or `rejected` to close it.")
-    if v.refused_parts:
-        lines.append("**Will not do:**\n" + "\n".join(f"- {p}" for p in v.refused_parts))
-    if v.reasons:
-        lines.append("**Why:**\n" + "\n".join(f"- {x}" for x in dict.fromkeys(v.reasons)))
+    parts = list((tri or {}).get("refused_parts") or []) or list(v.refused_parts)
+    if parts:
+        lines.append("**Will not do:**\n" + "\n".join(f"- {p}" for p in parts))
+    why = [r for r in v.reasons if r not in rule.reasons and (not triage or r not in triage.reasons)
+           and (not guard or r not in guard.reasons)]          # code's own reasons (round cap, approval)
+    why = list(rule.reasons) + why
+    for src in (triage, guard):
+        if src is not None and src.decision == v.decision:
+            why += list(src.reasons)
+            break
+    if why:
+        lines.append("**Why:**\n" + "\n".join(f"- {x}" for x in dict.fromkeys(why)))
     return "\n\n".join(lines)
 
 
@@ -202,11 +213,12 @@ def do_triage(ticket: str, repo: Path) -> str:
         except Exception as e:                      # AI check unavailable -> decide() fails closed
             log(ticket, f"AI check failed: {e}")
             guard = None
-        v = decide(rule_floor(t.text, t.replies()), guard, triage, failed_rounds=rounds, approved=t.approved)
+        rule = rule_floor(t.text, t.replies())
+        v = decide(rule, guard, triage, failed_rounds=rounds, approved=t.approved)
         if not sandbox.alive(sb):
             return "lost"
         log(ticket, f"decision {v.decision.name} (rule/guard/ai -> code)")
-        factory_write(r, label=LABEL_OF[v.decision], comment=decision_comment(v, tri_raw, rounds, failure),
+        factory_write(r, label=LABEL_OF[v.decision], comment=decision_comment(v, tri_raw, rule, guard, triage, rounds, failure),
                       tags=tags)
     except Exception as e:
         log(ticket, "triage failed:\n" + traceback.format_exc())
