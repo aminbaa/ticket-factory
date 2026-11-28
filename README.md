@@ -21,7 +21,7 @@ through the deployed factory.
 | AMI-14 the 409 fix | built **without** the parts it must not do: kept `test_expenses.py` and CI, and said so on the ticket (PR #6) |
 | AMI-10 "feels slow" | clarify: which screen, how slow, Toronto only? |
 | AMI-13 reimbursement summary | clarify: does `month` mean the date spent or approved? → answered on Linear; two minutes later it was built, CI green, landed (PR #9), with no one touching it |
-| AMI-11 personal phone | escalate to People Operations |
+| AMI-11 personal phone | escalate to People Operations → a person added `rejected` → closed as Canceled, nothing built |
 | AMI-12 USD conversion | escalate to the Finance lead |
 | AMI-15 auth header | escalate to the platform team (owners of `app/auth.py` in CODEOWNERS) → a person added `approved` → built, CI green, landed (PR #10); the approval was used once and the label removed |
 
