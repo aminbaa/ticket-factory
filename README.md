@@ -8,6 +8,7 @@ on the ticket. People step in only to answer questions, decide escalations, and
 merge the release PR into `main`.
 
 **Design diagram: <https://aminbaa.github.io/ticket-factory/>** (source: [`docs/index.html`](docs/index.html)).
+Every ticket's Linear thread (decisions, replies, final state): [`docs/linear.md`](docs/linear.md).
 
 ## What happened on the real tickets
 
