@@ -332,11 +332,19 @@ def release_body(repo: Path) -> str:
             + "\n".join(f"- {s}" for s in reversed(items)) + "\n\nA person merges this PR with a merge commit.")
 
 
-def close_outcome(released: bool) -> dict:
-    """How a ticket is closed: released to main -> label released, Done; otherwise Canceled."""
+def close_outcome(released: bool, rejected: bool = False, refused: bool = False, reverted: bool = False) -> dict:
+    """How a ticket is closed: released to main -> label released, Done; otherwise Canceled, saying why."""
     if released:
         return {"label": "released", "comment": "Released to `main`. Closing.", "state_type": "completed"}
-    return {"comment": "Closing this ticket.", "state_type": "canceled"}
+    if rejected:
+        why = "**Rejected by a person.**"
+    elif refused:
+        why = "**Refused** (see the decision above)."
+    else:
+        why = "Closing this ticket."
+    done = (" Its change was reverted from `factory_pre_merge`." if reverted
+            else " Nothing was built." if rejected or refused else "")
+    return {"comment": f"{why}{done}" + (" Closing." if rejected or refused else ""), "state_type": "canceled"}
 
 
 @app.function(image=worker_image, secrets=SECRETS, timeout=20 * 60, max_containers=1)
@@ -382,7 +390,9 @@ def serial(ticket: str, action: str) -> str:
             if pr:
                 gh.close_pr(pr["number"], "Ticket closed on Linear.")
             sandbox.stop(ticket)
-            factory_write(r, **close_outcome(f.released))
+            factory_write(r, **close_outcome(f.released, rejected=r.ticket.rejected,
+                                             refused=r.ticket.label == "refuse",
+                                             reverted=f.in_pre_merge and not f.released))
         return "ok"
     finally:
         shutil.rmtree(repo.parent, ignore_errors=True)

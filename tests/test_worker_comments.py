@@ -33,3 +33,12 @@ def test_a_ticket_in_main_closes_as_released_and_done_not_canceled():
     assert close_outcome(f.released) == {"label": "released", "comment": "Released to `main`. Closing.",
                                          "state_type": "completed"}
     assert close_outcome(False)["state_type"] == "canceled" and "label" not in close_outcome(False)
+
+
+def test_a_rejected_ticket_says_a_person_rejected_it():
+    from factory.worker import close_outcome
+    out = close_outcome(False, rejected=True)
+    assert out["state_type"] == "canceled" and "label" not in out
+    assert out["comment"] == "**Rejected by a person.** Nothing was built. Closing."
+    assert "reverted" in close_outcome(False, rejected=True, reverted=True)["comment"]
+    assert close_outcome(False, refused=True)["comment"].startswith("**Refused**")
